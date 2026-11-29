@@ -344,28 +344,31 @@ function fillAiLine(report, line) {
     ...(action ? [h("button", { type: "button", class: "ai-line-action", onclick: action[1] }, action[0])] : []));
 }
 
-function openKeySettings() {
+function openKeySettings({ otari = false } = {}) {
   showTab("officer");
   const picker = $("#model-picker");
   const box = $("#mp-vault");
   if (picker) picker.dataset.setup = "asked";
   document.dispatchEvent(new CustomEvent("customs:model-setup"));
+  const other = otari ? $('#mp-cards input[value="other"]') : null;
+  if (other && !other.checked) other.click();
   if (picker) {
     // Leave room for the floating navigation bar, as the return after Save and start does.
     const at = (node) => node.getBoundingClientRect().top + window.scrollY - 110;
     let top = at(picker);
     // On a small screen the key box would start below the fold: begin at "Get a key" instead.
     const step = $("#mp-step-key");
-    if (box?.offsetParent && step && box.getBoundingClientRect().bottom + window.scrollY > top + window.innerHeight) top = at(step);
+    if (other && box?.offsetParent) top = at(box);
+    else if (box?.offsetParent && step && box.getBoundingClientRect().bottom + window.scrollY > top + window.innerHeight) top = at(step);
     window.scrollTo({ top, behavior: "smooth" });
   }
   // The key field is inside the key vault's frame; site.js moves focus there.
-  if (box?.offsetParent) document.dispatchEvent(new CustomEvent("customs:focus-key"));
+  if (box?.offsetParent && !other) document.dispatchEvent(new CustomEvent("customs:focus-key"));
 }
 
 // A visitor who sets up a key for the AI double-check goes back to their inspection after
-// Save and start reloads the page, or as soon as a locked key is unlocked, instead of staying
-// on the Officer tab.
+// Save and start reloads the page, or as soon as the key is ready without a reload, instead of
+// staying on the Officer tab.
 const AI_SETUP_KEY = "agent-customs-ai-setup";
 const AFTER_SAVE_KEY = "agent-customs-after-save";
 let aiJustReady = false;
@@ -383,11 +386,11 @@ function clearAiSetup() {
   try { sessionStorage.removeItem(AI_SETUP_KEY); } catch { /* storage blocked */ }
 }
 
-function startKeySetup(url = "") {
+function startKeySetup(url = "", { otari = false } = {}) {
   desk.setAiCheck(true);
   try { sessionStorage.setItem(AI_SETUP_KEY, JSON.stringify({ at: Date.now(), url: String(url || "") })); } catch { /* storage blocked */ }
   syncAiCheck();
-  openKeySettings();
+  openKeySettings({ otari });
 }
 
 function switchLabel(state) {
@@ -412,9 +415,10 @@ function aiSetupCard() {
     h("strong", null, "Your own AI takes a second look."),
     " It reads anything the rules clear and can only make a verdict stricter.",
     h("span", { class: "ai-note-more" },
-      "It needs an AI key: a code that lets this page use an AI for you. Google and Groq give them free. Your key stays in a separate key vault that this page can't read."),
+      "It needs an AI key: a code that lets this page use an AI for you. Google and Groq give them free. With an Otari account it is one sign-in and no key to copy. Your key stays in a separate key vault that this page can't read."),
     h("span", { class: "ai-note-actions" },
       h("button", { type: "button", class: "primary small", onclick: () => startKeySetup(url()) }, "Set up a free key"),
+      h("button", { type: "button", class: "ghost small ai-note-otari", onclick: () => startKeySetup(url(), { otari: true }) }, "Connect with Otari"),
       h("button", { type: "button", class: "ghost small", onclick: () => { clearAiSetup(); desk.setAiCheck(false); $("#ai-check")?.focus(); } }, "Not now")),
   ];
 }
@@ -1470,14 +1474,15 @@ function wireBuilderCodeTabs() {
   }
 }
 
-// A locked key was unlocked while the visitor was setting up the AI double-check: back to the
-// inspection, which runs again with the key. No reload happens, unlike after Save and start.
+// The key became ready while the visitor was setting up the AI double-check (a locked key was
+// unlocked, or Otari connected): back to the inspection, which runs again with the key. No reload
+// happens, unlike after Save and start.
 let lastAiState = "";
 function resumeAfterUnlock() {
   const state = desk.aiCheckState();
   const was = lastAiState;
   lastAiState = state;
-  if (was !== "locked" || state !== "ready") return;
+  if (!["locked", "needs-key"].includes(was) || state !== "ready") return;
   const setup = readAiSetup();
   if (!setup) return;
   clearAiSetup();

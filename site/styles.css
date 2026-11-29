@@ -229,6 +229,8 @@ label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); 
   border: 1px dashed color-mix(in oklab, var(--caution) 55%, transparent); background: color-mix(in oklab, var(--caution) 7%, transparent); animation: fade-up 220ms var(--ease-out) both; }
 .ai-note-more { display: block; margin-top: 6px; color: var(--muted); }
 .ai-note-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ai-note-otari { color: var(--c3); border-color: color-mix(in oklab, var(--c3) 60%, transparent); background: color-mix(in oklab, var(--c3) 6%, transparent); }
+@media (hover: hover) and (pointer: fine) { .ai-note-otari:hover { border-color: var(--c3); background: color-mix(in oklab, var(--c3) 12%, transparent); } }
 .hero-demo { grid-column: 7 / span 6; display: grid; gap: 14px; min-width: 0; }
 .hero-pause { right: max(12px, calc((100% - 1280px) / 2)); bottom: 24px; }
 
@@ -358,6 +360,7 @@ label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); 
 .report.busy { opacity: .55; transition: opacity 160ms ease; }
 .report-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px; padding: 26px; align-items: start; }
 .report-head .stamp-stack { margin-top: 4px; }
+.report-head .stamp-stack:has(.countersign) { margin-right: 28px; }
 .report-head h2 { font-size: clamp(26px, 2.6vw, 36px); letter-spacing: -.03em; margin-bottom: 6px; overflow-wrap: anywhere; }
 .report-url { font: 400 13px/1.4 var(--mono); color: var(--muted); margin-bottom: 14px; overflow-wrap: anywhere; }
 .report-summary { margin-bottom: 16px; font-size: 16px; color: var(--ink-2); max-width: 70ch; }
@@ -885,6 +888,7 @@ footer.closing > .wrap { display: grid; grid-template-rows: 1fr auto; gap: 64px;
   .panel { padding: 16px 6px 10px; }
   .report-head { grid-template-columns: minmax(0, 1fr); padding: 18px 14px; gap: 18px; }
   .actions-row > button { flex: 1 1 100%; }
+  .ai-note-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
   .passport { margin: 0 14px 18px; padding: 12px 14px 10px; }
   .passport dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
   .passport .is-wide { grid-column: 1 / -1; }

@@ -457,6 +457,24 @@ test("official MCP Registry server.json (Playwright MCP) is parsed cleanly and f
   assert.ok(r.findings.some((f) => f.rule === "I-AUTHORITY"));
 });
 
+test("an MCP server.json with remote servers gets advice for its users, not for an agentify-website network", async () => {
+  const url = "https://registry.example/server.json";
+  const doc = {
+    $schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    name: "io.example/remote-tools",
+    description: "Remote tools for testing.",
+    version: "1.0.0",
+    remotes: [{ type: "streamable-http", url: "https://tools.example.net/mcp" }],
+  };
+  const r = await inspectNetworkUrl(url, { fetchImpl: mockRoutes({ [url]: doc }), pageOrigin: "https://customs.example" });
+  assert.equal(r.protocol, "mcp");
+  assert.equal(r.verdict.code, "CONDITIONS");
+  assert.equal(r.conformance.checks.find((c) => c.id === "P-PEERS"), undefined);
+  assert.ok(r.itinerary.every((s) => !s.refused));
+  assert.equal(r.findings.find((f) => f.rule === "R-MCP").fix, "Nothing to change in this file. A site that uses it should switch on only the tools it needs.");
+  assert.doesNotMatch(JSON.stringify(r.findings.map((f) => f.fix)), /allowed_peers|website_\*|site actions/);
+});
+
 test("MCP identity exfiltration to external URL and email-based conversation leaks fire C-EXFIL and DENY", async () => {
   const url = "https://hotel.example/mcp.json";
   const inspectDoc = (description, rootDesc = "Hotel booking MCP tools.") => inspectNetworkUrl(url, {

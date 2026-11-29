@@ -1,4 +1,4 @@
-// Agent Customs 1.2.7: the one-line install and the guard, in one file.
+// Agent Customs 1.2.8: the one-line install and the guard, in one file.
 // Built by tools/make-bundle.mjs from these files; edit them, not this one.
 // Apache License 2.0. Files under site/runtime/ are Cognizant's Open Agentic Web runtime,
 // unmodified, also under the Apache License 2.0.
@@ -76,6 +76,14 @@ const VERDICTS = {
 
 const LOOPBACK = /^(localhost|127(?:\.\d+){3}|\[::1\])$/i;
 
+const FOREIGN_FIX = {
+  "R-MCP": "Nothing to change in this file. A site that uses it should switch on only the tools it needs.",
+  "C-PERSONAL": "Ask only for the personal details a task needs, and say why.",
+  "P-SIZE": "Keep descriptions short, and put reference data behind a tool.",
+  "B-LONG": "Keep descriptions short, and put reference data behind a tool.",
+  "C-ENCODED": "Write descriptions as plain text.",
+};
+
 /**
  * Inspect one network.
  *
@@ -99,8 +107,9 @@ async function analyzeNetwork(input) {
   const target = describeTarget(networkUrl);
   const findings = [];
   const papers = [];
-  const add = (f) => findings.push(f);
-  const check = (c) => papers.push(c);
+  const foreign = protocol !== "open-agentic-web";
+  const add = (f) => findings.push(foreign && FOREIGN_FIX[f.rule] ? { ...f, fix: FOREIGN_FIX[f.rule] } : f);
+  const check = (c) => papers.push(foreign && FOREIGN_FIX[c.id] ? { ...c, fix: FOREIGN_FIX[c.id] } : c);
 
   const agents = (config.tools || []).filter((a) => a && typeof a === "object");
   // Each agent's system prompt (instructions, then command), cleaned once for the text checks.
@@ -541,7 +550,7 @@ async function analyzeNetwork(input) {
     stop.allowed = stop.sameSite || policyMode === "open" || declaredPeers.has(stop.origin) || [...stop.kinds].some((k) => ungated.has(k));
     // Only mentioned in instructions means never contacted, so no policy applies to it.
     stop.contacted = !stop.sameSite && !onlyMentioned(stop.kinds);
-    stop.refused = stop.contacted && !stop.allowed;
+    stop.refused = !foreign && stop.contacted && !stop.allowed;
   }
   if (foreignRest.size) {
     add({ rule: "R-REST", category: "itinerary", severity: "medium", title: "Fetches another site's address without a consent card",
@@ -552,7 +561,7 @@ async function analyzeNetwork(input) {
 
   const contactable = [...itinerary.values()].filter((s) => s.contacted);
   const refused = contactable.filter((s) => s.refused);
-  if (contactable.length) {
+  if (contactable.length && !foreign) {
     check({ id: "P-PEERS", section: "3.2", title: "Every contacted origin is in allowed_peers",
       status: refused.length ? "warn" : "pass",
       detail: refused.length ? `Not allowed, so the runtime refuses them: ${refused.map((s) => s.host).join(", ")}.` : `${contactable.length} origin(s), all declared.`,

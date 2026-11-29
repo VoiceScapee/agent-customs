@@ -903,7 +903,10 @@ function askOfficer(report) {
   showTab("officer");
   revealWorkspace();
   const deep = desk.wasDeep(report.target.url) ? "deep-checked " : "";
-  fillOfficer(`Explain the ${deep}report on the page for ${report.target.url} in plain words, and what the publisher should fix.`);
+  const ask = ["mcp", "a2a"].includes(report.protocol)
+    ? ": what a site that uses it should know, and what the publisher should fix, if anything"
+    : ", and what the publisher should fix";
+  fillOfficer(`Explain the ${deep}report on the page for ${report.target.url} in plain words${ask}.`);
 }
 
 function fillOfficer(text) {
@@ -1417,7 +1420,7 @@ function wireBuilderCodeTabs() {
   const snippets = {
     twolines: [
       "// At the top of site.js",
-      "import { installCustomsGuard } from \"https://cdn.jsdelivr.net/gh/montbaga/agent-customs@v1.2.7/site/customs/guard.js\";",
+      "import { installCustomsGuard } from \"https://cdn.jsdelivr.net/gh/montbaga/agent-customs@v1.2.8/site/customs/guard.js\";",
       "",
       "// Right after boot(), with any of the guard's options",
       "installCustomsGuard(booted.engine, { strict: true });",

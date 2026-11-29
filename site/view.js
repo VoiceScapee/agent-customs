@@ -194,8 +194,9 @@ function renderReport({ animate = false } = {}) {
     });
     box.querySelectorAll(".light").forEach((el) => { el.style.setProperty("--sd", "40ms"); el.classList.add("stagger"); });
   }
-  box.append(actions.dock);
-  watchDock(actions.panel, actions.dock);
+  const end = h("div", { class: "report-end", "aria-hidden": "true" });
+  box.append(end, h("div", { class: "report-dock-slot" }, actions.dock));
+  watchDock(actions.panel, end, actions.dock);
 }
 
 function renderFailureFacts(report) {
@@ -229,15 +230,26 @@ function renderPassport(report) {
       line(`${zone(report.identity.short)}<<${report.conformance.passed}<${report.conformance.total}<<${zone(report.verdict.code)}<<${date}<<`)));
 }
 
-let dockWatch = null;
+let dockSync = null;
 
-function watchDock(panel, dock) {
-  dockWatch?.disconnect();
-  if (typeof IntersectionObserver !== "function") return;
-  dockWatch = new IntersectionObserver(([entry]) => {
-    dock.hidden = entry.isIntersecting || entry.boundingClientRect.bottom >= 0;
-  });
-  dockWatch.observe(panel);
+function watchDock(panel, end, dock) {
+  if (dockSync) {
+    window.removeEventListener("scroll", dockSync);
+    window.removeEventListener("resize", dockSync);
+  }
+  let queued = false;
+  const update = () => {
+    queued = false;
+    dock.hidden = !(panel.getBoundingClientRect().bottom < 0 && end.getBoundingClientRect().top > window.innerHeight);
+  };
+  dockSync = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+  window.addEventListener("scroll", dockSync, { passive: true });
+  window.addEventListener("resize", dockSync, { passive: true });
+  update();
 }
 
 function terminalBox(command) {

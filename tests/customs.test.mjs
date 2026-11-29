@@ -341,6 +341,13 @@ test("linked networks and REST addresses are listed as reachable, as the runtime
   assert.notEqual(report.verdict.code, "CLEARED");
 });
 
+test("a network's undeclared MCP server is refused by its own policy, with advice for its network file", async () => {
+  const report = await analyzeNetwork(minimalNetwork({ agent: { tools: [{ url: "https://tools.example.net/mcp" }] } }));
+  assert.equal(report.itinerary.find((s) => s.host === "tools.example.net").refused, true);
+  assert.equal(report.conformance.checks.find((c) => c.id === "P-PEERS").status, "warn");
+  assert.match(report.findings.find((f) => f.rule === "R-MCP").fix, /^Name only the tools the agent needs/);
+});
+
 test("line diff keeps order", () => {
   assert.deepEqual(lineDiff(["a", "b", "c"], ["a", "x", "c", "d"]), { added: ["x", "d"], removed: ["b"] });
   assert.deepEqual(diffSnapshots({ hash: "1", linksHash: "1" }, { hash: "1", linksHash: "1" }), []);

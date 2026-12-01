@@ -545,8 +545,8 @@ details.more > summary { cursor: pointer; color: var(--muted); font-size: 13px; 
 @media (hover: hover) and (pointer: fine) { .actions-links button:hover, .actions-links a:hover { color: var(--ink); transform: none; } }
 .toast { font-size: 13px; color: var(--ok); }
 .report-actions .toast:empty { display: block; margin-top: -12px; }
-.report-dock-slot { position: sticky; bottom: 14px; z-index: 5; height: 0; }
-.report-dock { position: absolute; left: 14px; right: 14px; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 9px 9px 9px 16px; border-radius: 16px;
+.report-dock-slot { position: sticky; bottom: 0; z-index: 5; height: 72px; pointer-events: none; }
+.report-dock { position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; pointer-events: auto; align-items: center; gap: 12px; padding: 9px 9px 9px 16px; border-radius: 16px;
   border: 1px solid var(--line-2); background: color-mix(in oklab, var(--c1) 82%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   box-shadow: 0 18px 40px -20px rgb(0 0 0 / .85); animation: dock-in 220ms var(--ease-out) both; }
 .report-dock[hidden] { display: none; }
@@ -900,8 +900,8 @@ footer.closing > .wrap { display: grid; grid-template-rows: 1fr auto; gap: 64px;
   .finding summary .ftitle { grid-area: 2 / 1; }
   .finding summary .where { grid-area: 3 / 1; }
   .finding summary::after { grid-area: 1 / 2; }
-  .report-dock-slot { bottom: 8px; }
-  .report-dock { left: 8px; right: 8px; gap: 8px; padding: 8px; }
+  .report-dock-slot { height: 64px; }
+  .report-dock { left: 8px; right: 8px; bottom: 8px; gap: 8px; padding: 8px; }
   .dock-title, .report-dock .cert-trigger { display: none; }
   .dock-actions { flex: 1; justify-content: flex-end; }
   .pin { grid-template-columns: minmax(0, 1fr); }

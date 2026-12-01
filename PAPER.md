@@ -18,7 +18,7 @@
 
 <br>
 
-<img alt="Tests: 205 passing" src="https://img.shields.io/badge/tests-205_passing-ece4d3?labelColor=0c1d18">
+<img alt="Tests: 236 passing" src="https://img.shields.io/badge/tests-236_passing-ece4d3?labelColor=0c1d18">
 <img alt="Bench: 88.8% blocked, 0% false blocks" src="https://img.shields.io/badge/bench-88.8%25_blocked_%C2%B7_0%25_FP-c8f03c?labelColor=0c1d18">
 <img alt="Unseen real tools: 9.1% false alarms" src="https://img.shields.io/badge/unseen_real_tools-9.1%25_false_alarms-f0a35e?labelColor=0c1d18">
 <img alt="Model tokens: 0" src="https://img.shields.io/badge/model_tokens-0-ece4d3?labelColor=0c1d18">
@@ -69,7 +69,7 @@ When a partner network runs inside your page, three things can go wrong that the
 | **2 · Five checks and data paths** | Fixed rules for Papers, Contraband, Itinerary, Privacy and Identity, and the read + private data + send-out check (`S-TRIFECTA`) on tool names, schemas and endpoints. Secret requests are read in 12 languages, takeover, leak and download-and-run orders in 14, and whole sentences in other languages are held. | `rules.js`, `languages.js`, `capabilities.js`, `analyze.js` |
 | **3 · Stamps and pins** | Remembers the SHA-256 fingerprint of an approved network and of each MCP server's tool list, and shows the difference when they change. Signs 35-day ES256 stamps for listed public networks. | `pins.js`, `diff.js`, `receipts.js`, `certificate.js` |
 | **4 · Runtime locks** | Lock 1 keeps card numbers, IBANs and keys from leaving. Lock 2 cleans replies and makes actions wait for a click. Lock 3 plants a canary word and stops the call if it leaks in any of ten encodings. | `locks.js`, `canary.js`, `guard.js` |
-| **5 · Everywhere else** | A command line tool with SARIF output, a GitHub Action and a Chrome/Edge extension, all without dependencies. | `bin/`, `action.yml`, `extension/` |
+| **5 · Everywhere else** | A command line tool with SARIF output, an MCP server, a GitHub Action and a Chrome/Edge extension, all without dependencies. | `bin/`, `tools/mcp-server.mjs`, `action.yml`, `extension/` |
 
 Two design choices matter more than the rest:
 
@@ -171,14 +171,14 @@ On batch 4 this cut false alarms from 26 to 3, and probe8 went from 7 to 27 of 2
 3. A2A is inspected, not guarded. Cognizant's runtime does not run remote A2A agents itself, so A2A cards get the inspection but not the runtime locks.
 4. What Lock 1 cannot see. Card numbers written out in words, numbers broken up with five or more characters between digits, and secrets split across several fields or turns.
 5. Shared origins share storage. On a shared host such as `<user>.github.io`, every site on the origin shares the pins and saved AI keys. Run Agent Customs on its own origin.
-6. Servers that need a login or block cross-site reads. The web desk cannot read sites without `Access-Control-Allow-Origin`; the command line tool and the extension can. Servers behind a login cannot be inspected anonymously: about 103 of 160 sampled Registry servers needed one.
+6. Servers that need a login or block cross-site reads. The web desk cannot read sites without `Access-Control-Allow-Origin`; the command line tool and the extension can, and the desk then shows the command to run. Servers behind a login cannot be inspected anonymously: about 103 of 160 sampled Registry servers needed one.
 7. Runtime internals. The guard wraps internal methods of Cognizant's runtime. A weekly workflow (`cognizant-kit.yml`) checks that they still exist.
 8. Intentional updates. After a partner updates on purpose, its old pin has to be cleared on the desk's Approvals tab.
 
 ## 7 · Reproduce the numbers
 
 ```sh
-npm test                      # 205 tests, including every frozen set and batch above
+npm test                      # 236 tests, including every frozen set and batch above
 npm run bench -- --verbose    # the benchmark table in section 5.1
 npm run check                 # the desk network passes Cognizant's build check
 npm run check:practice        # so does the practice site

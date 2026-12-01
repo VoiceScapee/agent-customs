@@ -194,8 +194,8 @@ function renderReport({ animate = false } = {}) {
     });
     box.querySelectorAll(".light").forEach((el) => { el.style.setProperty("--sd", "40ms"); el.classList.add("stagger"); });
   }
-  box.append(h("div", { class: "report-dock-slot" }, actions.dock));
-  watchDock(actions.panel, actions.dock);
+  box.append(h("div", { class: "report-dock-space", "aria-hidden": "true" }));
+  watchDock(box, actions.panel, actions.dock);
 }
 
 function renderFailureFacts(report) {
@@ -230,16 +230,28 @@ function renderPassport(report) {
 }
 
 let dockSync = null;
+let dockSizes = null;
+let currentDock = null;
 
-function watchDock(panel, dock) {
+function watchDock(report, panel, dock) {
   if (dockSync) {
     window.removeEventListener("scroll", dockSync);
     window.removeEventListener("resize", dockSync);
   }
+  dockSizes?.disconnect();
+  currentDock?.remove();
+  currentDock = dock;
+  document.body.append(dock);
   let queued = false;
   const update = () => {
     queued = false;
-    dock.hidden = panel.getBoundingClientRect().bottom >= 0;
+    const box = report.getBoundingClientRect();
+    const show = panel.getBoundingClientRect().bottom < 0 && box.bottom > 0;
+    dock.hidden = !show;
+    if (!show) return;
+    const inset = window.innerWidth <= 640 ? 8 : 14;
+    dock.style.left = `${box.left + inset}px`;
+    dock.style.width = `${box.width - 2 * inset}px`;
   };
   dockSync = () => {
     if (queued) return;
@@ -248,6 +260,8 @@ function watchDock(panel, dock) {
   };
   window.addEventListener("scroll", dockSync, { passive: true });
   window.addEventListener("resize", dockSync, { passive: true });
+  dockSizes = typeof ResizeObserver === "function" ? new ResizeObserver(dockSync) : null;
+  dockSizes?.observe(report);
   update();
 }
 

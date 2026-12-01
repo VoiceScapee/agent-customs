@@ -194,9 +194,8 @@ function renderReport({ animate = false } = {}) {
     });
     box.querySelectorAll(".light").forEach((el) => { el.style.setProperty("--sd", "40ms"); el.classList.add("stagger"); });
   }
-  const end = h("div", { class: "report-end", "aria-hidden": "true" });
-  box.append(end, h("div", { class: "report-dock-slot" }, actions.dock));
-  watchDock(actions.panel, end, actions.dock);
+  box.append(h("div", { class: "report-dock-slot" }, actions.dock));
+  watchDock(actions.panel, actions.dock);
 }
 
 function renderFailureFacts(report) {
@@ -232,7 +231,7 @@ function renderPassport(report) {
 
 let dockSync = null;
 
-function watchDock(panel, end, dock) {
+function watchDock(panel, dock) {
   if (dockSync) {
     window.removeEventListener("scroll", dockSync);
     window.removeEventListener("resize", dockSync);
@@ -240,7 +239,7 @@ function watchDock(panel, end, dock) {
   let queued = false;
   const update = () => {
     queued = false;
-    dock.hidden = !(panel.getBoundingClientRect().bottom < 0 && end.getBoundingClientRect().top > window.innerHeight);
+    dock.hidden = panel.getBoundingClientRect().bottom >= 0;
   };
   dockSync = () => {
     if (queued) return;

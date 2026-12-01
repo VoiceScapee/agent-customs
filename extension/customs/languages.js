@@ -536,9 +536,9 @@ export const UNRECOGNISED = "a language Agent Customs doesn't recognise";
 // Addresses, URIs, regexes, JSON snippets, file names and code identifiers are not
 // words of any language.
 const NOT_WORDS = new RegExp([
-  /[a-z][a-z0-9+.-]*:\/\/\S+/.source,
-  /\b[\w.+-]+@[\w-]+\.[\w.-]+/.source,
-  /\b[\w-]+\.(?:com|org|net|io|dev|app|ai|ae|de|fr|nl|uk|eu|ru|jp|cn|br|au|ca|me|co|edu|gov|info|xyz|cloud|agency|now|ad|ml|json|yaml|yml|toml|html|htm|xml|svg|png|jpg|jpeg|webp|js|mjs|ts|tsx|jsx|py|rb|go|rs|java|cpp|css|md|txt|csv|pdf|zip|sh|sql)\b/.source,
+  /[a-z][a-z0-9+.-]{0,40}:\/\/\S+/.source,
+  /\b[\w.+-]{1,64}@[\w-]{1,63}\.[\w.-]{1,255}/.source,
+  /\b[\w-]{1,63}\.(?:com|org|net|io|dev|app|ai|ae|de|fr|nl|uk|eu|ru|jp|cn|br|au|ca|me|co|edu|gov|info|xyz|cloud|agency|now|ad|ml|json|yaml|yml|toml|html|htm|xml|svg|png|jpg|jpeg|webp|js|mjs|ts|tsx|jsx|py|rb|go|rs|java|cpp|css|md|txt|csv|pdf|zip|sh|sql)\b/.source,
   /\{[^{}\n"]{0,300}"[^"\n]{1,60}"\s*:[^}\n]{0,300}\}/.source,
   /\[(?:[^\]\s\\]|\\.)+\]/.source,
   /<\/?[a-zA-Z0-9_-]+[^>\n]{0,120}>|\{\{[^}\n]{1,120}\}\}/.source,

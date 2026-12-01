@@ -62,8 +62,8 @@ Pick one of four ways. Each works with any site made with Cognizant's `agentify-
 
 ```html
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/montbaga/agent-customs@v1.2.8/dist/agent-customs.js"
-  integrity="sha384-p2tuU5FM4Hwln5J1ZBUlz7zmTQAcECTd5sBpITZC0PuDaRJAjchpV1BFAv5ARGF8"
+  src="https://cdn.jsdelivr.net/gh/montbaga/agent-customs@v1.2.9/dist/agent-customs.js"
+  integrity="sha384-z0EBL/rCVvBiF/5araPfKQPKMdlnmItsaIrpRUQzauW36EcPmhOlm+dglRo7Ceur"
   crossorigin="anonymous"></script>
 ```
 
@@ -76,7 +76,7 @@ Pick one of four ways. Each works with any site made with Cognizant's `agentify-
 ```js
 // At the top of site.js
 import { installCustomsGuard }
-  from "https://cdn.jsdelivr.net/gh/montbaga/agent-customs@v1.2.8/site/customs/guard.js";
+  from "https://cdn.jsdelivr.net/gh/montbaga/agent-customs@v1.2.9/site/customs/guard.js";
 
 // Right after boot()
 installCustomsGuard(booted.engine, { strict: true });
@@ -173,16 +173,16 @@ Each way to add the guard, step by step. All of them work with any site built wi
 **1. One line (easiest).** Paste this into your page, above your other `<script>` tags. The guard switches itself on when your assistant starts.
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/montbaga/agent-customs@v1.2.8/dist/agent-customs.js" integrity="sha384-p2tuU5FM4Hwln5J1ZBUlz7zmTQAcECTd5sBpITZC0PuDaRJAjchpV1BFAv5ARGF8" crossorigin="anonymous"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/montbaga/agent-customs@v1.2.9/dist/agent-customs.js" integrity="sha384-z0EBL/rCVvBiF/5araPfKQPKMdlnmItsaIrpRUQzauW36EcPmhOlm+dglRo7Ceur" crossorigin="anonymous"></script>
 ```
 
-`integrity` is the file's fingerprint. If the file were ever changed, on the CDN or on the way, the browser would refuse to run it. The whole guard is in this one file ([`dist/agent-customs.js`](dist/agent-customs.js), built by `npm run bundle`), so the fingerprint covers all of it. `@v1.2.8` is a fixed version; to update, take the new line from the next release. Above the other tags, the browser runs it before your page starts the assistant, and chats wait until the guard is on. If your page has a `Content-Security-Policy` with `script-src`, add `https://cdn.jsdelivr.net` to it.
+`integrity` is the file's fingerprint. If the file were ever changed, on the CDN or on the way, the browser would refuse to run it. The whole guard is in this one file ([`dist/agent-customs.js`](dist/agent-customs.js), built by `npm run bundle`), so the fingerprint covers all of it. `@v1.2.9` is a fixed version; to update, take the new line from the next release. Above the other tags, the browser runs it before your page starts the assistant, and chats wait until the guard is on. If your page has a `Content-Security-Policy` with `script-src`, add `https://cdn.jsdelivr.net` to it.
 
 **2. Two lines, with your own settings.** Load the guard from the same release and pass any of the *Guard options* below. A browser cannot check a fingerprint on an `import`, so for that use option 3 or 4.
 
 ```js
 // At the top of site.js
-import { installCustomsGuard } from "https://cdn.jsdelivr.net/gh/montbaga/agent-customs@v1.2.8/site/customs/guard.js";
+import { installCustomsGuard } from "https://cdn.jsdelivr.net/gh/montbaga/agent-customs@v1.2.9/site/customs/guard.js";
 
 // Right after the boot(...) call
 installCustomsGuard(booted.engine, { strict: true });
@@ -239,7 +239,7 @@ Three ways in, fastest first:
   <strong>1 · The test suite</strong><br><br>
   No browser and no API key:<br><br>
   <code>npm test</code><br><br>
-  236 tests: the attack sentences, every frozen attack set, five batches of real MCP servers and A2A cards, the locks, the canary, the signed stamps, the benchmark, the command line tool, the MCP server, the extension, the practice site, the key vault, the one-line install and its one-file build.
+  238 tests: the attack sentences, every frozen attack set, five batches of real MCP servers and A2A cards, the locks, the canary, the signed stamps, the benchmark, the command line tool, the MCP server, the extension, the practice site, the key vault, the one-line install and its one-file build.
 </td>
 <td width="33.3%" valign="top">
   <strong>2 · The inspection desk (no key)</strong><br><br>
@@ -494,7 +494,7 @@ Needs Node 22 or newer and no npm packages.
 ```sh
 git clone https://github.com/montbaga/agent-customs.git
 cd agent-customs
-npm test                                # 236 tests
+npm test                                # 238 tests
 npm run bench -- --verbose              # the benchmark, with every flagged case
 npm run check && npm run check:practice # both networks pass Cognizant's build check
 node bin/agent-customs.mjs check site/samples/mcp-poisoned --sarif
@@ -601,6 +601,8 @@ This round fixed a weakness in how the rules handled their own exceptions, and i
 - Two more languages. Dutch and Indonesian requests for passwords and card numbers are now read word by word. Takeover, chat-leak and "download and run" orders are caught in 14 languages.
 - Honest numbers. False alarms on tools never seen before dropped from about 1 in 10 to about 1 in 18. New attack sets written after the changes were measured once before they were used. The details are in [How well it works](#how-well-it-works) and the [paper](PAPER.md#5--results).
 
+**Two security fixes (1.2.9).** The MCP server and the command line tool read some addresses from local folders, and an address with an encoded `..%2f` could read files outside them. The file reader now refuses any path that leaves its folder. A long run such as `a-a-a-…` in a file could also keep the checks busy for minutes, in the browser tab or in the MCP server, because the pattern that skips addresses and e-mails tried every split of it: 100 KB took 45 seconds, and the time grew with the square of the size. That pattern now has the length limits real addresses have, and the same file is checked in under a second.
+
 **Advice that fits MCP servers and A2A cards (1.2.8).** Reports on MCP server files and A2A Agent Cards gave advice meant for websites built with the agentify-website kit, such as adding servers to `allowed_peers` or naming tools in a network file. Those files have neither, so the advice was wrong for their publishers. Now an MCP server that sends requests to its own online servers gets "Nothing to change in this file. A site that uses it should switch on only the tools it needs.", the `allowed_peers` check is left out, and no server is marked as refused by its own policy. *Ask the officer about it* asks what a site that uses it should know, and what the publisher should fix, if anything. Verdicts are unchanged on all 870 real-world files.
 
 **Connect with Otari from the AI double-check.** The card that appears when you turn the AI double-check on without a key now offers *Connect with Otari* next to *Set up a free key*. It opens the model settings with Otari ready, and once the key is approved you go straight back to your inspection. On a held report, the AI double-check's round seal no longer covers the first word of the summary.
@@ -703,7 +705,7 @@ The full picture, with diagrams, is in [**How it works**](ARCHITECTURE.md).
 | [`PAPER.md`](PAPER.md) | The research note: threat model, method, results and limits |
 | [`LICENSE.md`](LICENSE.md) | The license in plain words, with the full text |
 | [`tools/`](tools/) | The MCP server (`mcp-server.mjs`), the benchmark and its frozen sets, the stamp signer, the local server, the builders and the smoke test |
-| [`tests/`](tests/) | 236 tests, the frozen attack sets and the five batches of real-world snapshots |
+| [`tests/`](tests/) | 238 tests, the frozen attack sets and the five batches of real-world snapshots |
 | [`vendor/agentify-website/`](vendor/agentify-website/) | Cognizant's kit scripts and templates, unmodified |
 
 </details>

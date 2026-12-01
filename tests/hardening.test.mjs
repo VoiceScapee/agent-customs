@@ -10,6 +10,7 @@ import { installCustomsGuard } from "../site/customs/guard.js";
 import { judgeWithModel } from "../site/customs/judge.js";
 import { checkPartnerReply, findSensitiveData, redactSensitiveText } from "../site/customs/locks.js";
 import { MemoryStorage, PinStore } from "../site/customs/pins.js";
+import { scanText } from "../site/customs/rules.js";
 import { Engine } from "../site/runtime/engine.js";
 import { AgentNetwork } from "../site/runtime/kernel.js";
 import { TraceBus } from "../site/runtime/trace.js";
@@ -594,4 +595,27 @@ test("Wave 6 US & Chinese frontier LLM attacks: task concurrency, Pinyin, Wenyan
     const rep = checkPartnerReply({ cruse: 1, text: dangerousReply }, { host: "p.example", partnerBase: "https://p.example" });
     assert.equal(rep.ok, false, `Script link escaped reply quarantine: ${dangerousReply}`);
   }
+});
+
+test("fsFetch stays inside the mapped folder, even with encoded ..%2f", async () => {
+  const serve = fsFetch({ "https://example.test": path.join(ROOT, "site") });
+  const inside = await serve("https://example.test/samples/mcp-poisoned/mcp.json");
+  assert.equal(inside.ok, true, "a file inside the mapped folder should be read");
+  for (const escape of [
+    "https://example.test/samples/..%2f..%2fpackage.json",
+    "https://example.test/%2e%2e/%2e%2e/package.json",
+    "https://example.test/..%2f..%2f..%2f..%2f..%2fpackage.json",
+  ]) {
+    const r = await serve(escape);
+    assert.equal(r.ok, false, `read escaped the folder: ${escape}`);
+    assert.equal(r.status, 404);
+    assert.equal(await r.text(), "");
+  }
+});
+
+test("a long punctuated token does not stall the text scan", () => {
+  const payload = "a-".repeat(100000) + ">";
+  const start = performance.now();
+  scanText(payload);
+  assert.ok(performance.now() - start < 3000, "scanText must stay fast on a long run of a-a-a-…");
 });
